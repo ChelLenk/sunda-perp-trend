@@ -42,7 +42,8 @@ gross exposure is capped at 45% of equity, net at 38%, one symbol at 20%.
   loss >2% scales ×0.5, >3% flattens for the day. A per-symbol stop closes a
   position whose mark is adversely beyond max(4%, 2.2·dailyVol) from entry,
   with a 12h cooldown. Exposure ramps down over the last 12h and the book is
-  flat 30 minutes before the deadline.
+  flat 30 minutes before the deadline; the bot exits cleanly half an hour
+  after the race window ends instead of polling past it.
 - **Execution**: 5-minute polls; each order moves at most 5% of equity (the
   venue caps one order at 25%), 1%-of-equity no-trade band, $200 minimum
   order, quantities floored to each venue quantity increment. Sign flips

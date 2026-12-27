@@ -625,6 +625,14 @@ async function main() {
   const pollSec = Math.max(30, Number(process.env.POLL_INTERVAL_SEC ?? '300') || 300);
   console.log(`Sunda Perp Trend starting: symbols=${symbols.join(',')} commit8=${commit8} dryRun=${dryRun} poll=${pollSec}s state=${ctx.stateFile} seq=${ctx.state.seq}`);
   for (;;) {
+    // The book is flat 30 minutes before the deadline; once the race window
+    // plus a half-hour grace period has passed there is nothing left to
+    // trade, so exit cleanly instead of polling (and risking a stray order
+    // outside the scored window) forever.
+    if (Date.now() > ctx.raceEnd + 30 * 60 * 1000) {
+      console.log(`[${new Date().toISOString()}] race window over (ended ${new Date(ctx.raceEnd).toISOString()}); exiting`);
+      break;
+    }
     try {
       await tick(ctx);
     } catch (err) {
